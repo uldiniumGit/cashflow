@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h3>Удалить подкатегорию?</h3>
+
+<p>{{ obj }}</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button class="btn btn-danger">Удалить</button>
+    <a href="/subcategories/" class="btn btn-secondary">Отмена</a>
+</form>
+
+{% endblock %}

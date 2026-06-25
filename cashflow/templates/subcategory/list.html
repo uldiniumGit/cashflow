@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h3>Подкатегории</h3>
+
+<a class="btn btn-success mb-2" href="/subcategories/create/">+ Добавить</a>
+
+<ul class="list-group">
+
+{% for i in items %}
+    <li class="list-group-item d-flex justify-content-between">
+        {{ i.name }} ({{ i.category }})
+
+        <div>
+            <a class="btn btn-sm btn-primary" href="/subcategories/{{ i.id }}/edit/">Edit</a>
+            <a class="btn btn-sm btn-danger" href="/subcategories/{{ i.id }}/delete/">Delete</a>
+        </div>
+    </li>
+{% endfor %}
+
+</ul>
+
+{% endblock %}

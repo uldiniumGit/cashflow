@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between mb-3">
+    <h3>ДДС записи</h3>
+    <a class="btn btn-success" href="/records/create/">+ Добавить</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+
+    <div class="col">
+        <input type="date" name="start_date" class="form-control"
+               value="{{ request.GET.start_date|default_if_none:'' }}">
+    </div>
+
+    <div class="col">
+        <input type="date" name="end_date" class="form-control"
+               value="{{ request.GET.end_date|default_if_none:'' }}">
+    </div>
+
+    <div class="col">
+        <select name="status" class="form-control">
+            <option value="">Статус</option>
+            {% for s in statuses %}
+                <option value="{{ s.id }}"
+                    {% if request.GET.status == s.id|stringformat:"s" %}selected{% endif %}>
+                    {{ s.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col">
+        <select name="operation_type" class="form-control">
+            <option value="">Тип</option>
+            {% for t in types %}
+                <option value="{{ t.id }}"
+                    {% if request.GET.operation_type == t.id|stringformat:"s" %}selected{% endif %}>
+                    {{ t.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col">
+        <select name="category" class="form-control">
+            <option value="">Категория</option>
+            {% for c in categories %}
+                <option value="{{ c.id }}"
+                    {% if request.GET.category == c.id|stringformat:"s" %}selected{% endif %}>
+                    {{ c.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col">
+        <select name="subcategory" class="form-control">
+            <option value="">Подкатегория</option>
+            {% for sc in subcategories %}
+                <option value="{{ sc.id }}"
+                    {% if request.GET.subcategory == sc.id|stringformat:"s" %}selected{% endif %}>
+                    {{ sc.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col">
+        <button class="btn btn-primary w-100">Фильтр</button>
+    </div>
+
+    <div class="col">
+        <a href="{% url 'records_list' %}" class="btn btn-secondary w-100">Сброс</a>
+    </div>
+
+</form>
+
+<table class="table table-striped">
+
+    <thead>
+        <tr>
+            <th>Дата</th>
+            <th>Статус</th>
+            <th>Тип</th>
+            <th>Категория</th>
+            <th>Подкатегория</th>
+            <th>Сумма</th>
+            <th>Комментарий</th>
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody>
+    {% for r in records %}
+        <tr>
+            <td>{{ r.created_at }}</td>
+            <td>{{ r.status }}</td>
+            <td>{{ r.operation_type }}</td>
+            <td>{{ r.category }}</td>
+            <td>{{ r.subcategory }}</td>
+            <td>{{ r.amount }}</td>
+            <td>{{ r.comment }}</td>
+
+            <td>
+                <a class="btn btn-sm btn-primary"
+                   href="/records/{{ r.id }}/edit/">Edit</a>
+
+                <a class="btn btn-sm btn-danger"
+                   href="/records/{{ r.id }}/delete/">Delete</a>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+
+</table>
+
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h3>Запись ДДС</h3>
+
+<form method="post">
+    {% csrf_token %}
+
+    {{ form.created_at.label }} {{ form.created_at }}<br><br>
+    {{ form.status.label }} {{ form.status }}<br><br>
+    {{ form.operation_type.label }} {{ form.operation_type }}<br><br>
+
+    <!-- TYPE → CATEGORY -->
+    {{ form.category.label }}
+    <select id="category-select" name="category" class="form-control"></select>
+    <br>
+
+    <!-- CATEGORY → SUBCATEGORY -->
+    {{ form.subcategory.label }}
+    <select id="subcategory-select" name="subcategory" class="form-control"></select>
+    <br>
+
+    {{ form.amount.label }} {{ form.amount }}<br><br>
+    {{ form.comment.label }} {{ form.comment }}<br><br>
+
+    <button class="btn btn-success">Сохранить</button>
+</form>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const typeSelect = document.querySelector("select[name='operation_type']");
+    const categorySelect = document.getElementById("category-select");
+    const subcategorySelect = document.getElementById("subcategory-select");
+
+    // =========================
+    // LOAD CATEGORIES
+    // =========================
+    function loadCategories(typeId, selectedCategoryId = null) {
+        fetch(`/api/categories/?type_id=${typeId}`)
+            .then(r => r.json())
+            .then(data => {
+
+                categorySelect.innerHTML = "";
+
+                data.forEach(item => {
+                    const opt = document.createElement("option");
+                    opt.value = item.id;
+                    opt.textContent = item.name;
+
+                    if (selectedCategoryId && selectedCategoryId == item.id) {
+                        opt.selected = true;
+                    }
+
+                    categorySelect.appendChild(opt);
+                });
+
+                categorySelect.dispatchEvent(new Event("change"));
+            });
+    }
+
+    // =========================
+    // LOAD SUBCATEGORIES
+    // =========================
+    function loadSubcategories(categoryId, selectedSubId = null) {
+        fetch(`/api/subcategories/?category_id=${categoryId}`)
+            .then(r => r.json())
+            .then(data => {
+
+                subcategorySelect.innerHTML = "";
+
+                data.forEach(item => {
+                    const opt = document.createElement("option");
+                    opt.value = item.id;
+                    opt.textContent = item.name;
+
+                    if (selectedSubId && selectedSubId == item.id) {
+                        opt.selected = true;
+                    }
+
+                    subcategorySelect.appendChild(opt);
+                });
+            });
+    }
+
+    // =========================
+    // EVENTS
+    // =========================
+    typeSelect.addEventListener("change", function () {
+        loadCategories(this.value);
+    });
+
+    categorySelect.addEventListener("change", function () {
+        loadSubcategories(this.value);
+    });
+
+    // =========================
+    // INIT (при загрузке страницы)
+    // =========================
+    const initialType = typeSelect.value;
+
+    if (initialType) {
+        loadCategories(initialType);
+    }
+
+});
+
+</script>
+
+{% endblock %}
