@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import JsonResponse
+from django.contrib import messages
 from .models import (
     Status,
     OperationType,
@@ -93,6 +94,7 @@ def record_delete(request, pk):
 
     if request.method == "POST":
         record.delete()
+        messages.success(request, "Запись удалена")
         return redirect("records_list")
 
     return render(request, "records/delete.html", {"record": record})
@@ -126,10 +128,15 @@ def status_edit(request, pk):
 
 def status_delete(request, pk):
     obj = get_object_or_404(Status, pk=pk)
-    if request.method == "POST":
-        obj.delete()
+
+    has_records = CashFlowRecord.objects.filter(status=obj).exists()
+
+    if has_records:
+        messages.error(request, "Нельзя удалить статус: есть связанные записи")
         return redirect("status_list")
-    return render(request, "status/delete.html", {"obj": obj})
+
+    obj.delete()
+    return redirect("status_list")
 
 
 # =====================================================
@@ -160,10 +167,16 @@ def type_edit(request, pk):
 
 def type_delete(request, pk):
     obj = get_object_or_404(OperationType, pk=pk)
-    if request.method == "POST":
-        obj.delete()
+
+    has_categories = Category.objects.filter(operation_type=obj).exists()
+    has_records = CashFlowRecord.objects.filter(operation_type=obj).exists()
+
+    if has_categories or has_records:
+        messages.error(request, "Нельзя удалить тип: есть связанные записи")
         return redirect("type_list")
-    return render(request, "type/delete.html", {"obj": obj})
+
+    obj.delete()
+    return redirect("type_list")
 
 
 # =====================================================
@@ -194,10 +207,16 @@ def category_edit(request, pk):
 
 def category_delete(request, pk):
     obj = get_object_or_404(Category, pk=pk)
-    if request.method == "POST":
-        obj.delete()
+
+    has_subcategories = SubCategory.objects.filter(category=obj).exists()
+    has_records = CashFlowRecord.objects.filter(category=obj).exists()
+
+    if has_subcategories or has_records:
+        messages.error(request, "Нельзя удалить категорию: есть связанные записи")
         return redirect("category_list")
-    return render(request, "category/delete.html", {"obj": obj})
+
+    obj.delete()
+    return redirect("category_list")
 
 
 # =====================================================
@@ -228,10 +247,15 @@ def subcategory_edit(request, pk):
 
 def subcategory_delete(request, pk):
     obj = get_object_or_404(SubCategory, pk=pk)
-    if request.method == "POST":
-        obj.delete()
+
+    has_records = CashFlowRecord.objects.filter(subcategory=obj).exists()
+
+    if has_records:
+        messages.error(request, "Нельзя удалить подкатегорию: есть связанные записи")
         return redirect("subcategory_list")
-    return render(request, "subcategory/delete.html", {"obj": obj})
+
+    obj.delete()
+    return redirect("subcategory_list")
 
 
 def get_categories(request):
